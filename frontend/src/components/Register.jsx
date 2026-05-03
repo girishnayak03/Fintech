@@ -26,6 +26,7 @@ const Register = () => {
                 setError('Registration failed. Username might be taken.');
             }
         } catch (err) {
+            console.error(err);
             setError('Registration failed. Server unreachable?');
         }
     };

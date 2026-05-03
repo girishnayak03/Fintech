@@ -47,6 +47,7 @@ const Transfer = () => {
                 setErrorMsg(text || 'Transfer failed');
             }
         } catch (err) {
+            console.error(err);
             setStatus('error');
             setErrorMsg('Network error');
         }

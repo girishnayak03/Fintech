@@ -50,8 +50,8 @@ public class TransferServiceConcurrencyTest {
         User user = User.builder().username("testuser").password("pass").role(com.financial.ledger.model.Role.USER).build();
         userRepository.save(user);
 
-        Account accountA = Account.builder().accountNumber("A100").name("Account A").currency("USD").owner(user).build();
-        Account accountB = Account.builder().accountNumber("B100").name("Account B").currency("USD").owner(user).build();
+        Account accountA = Account.builder().accountNumber("A100").name("Account A").currency("USD").type(com.financial.ledger.model.AccountType.CASH).owner(user).build();
+        Account accountB = Account.builder().accountNumber("B100").name("Account B").currency("USD").type(com.financial.ledger.model.AccountType.CASH).owner(user).build();
         accountRepository.save(accountA);
         accountRepository.save(accountB);
 

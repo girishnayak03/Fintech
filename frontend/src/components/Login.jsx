@@ -51,6 +51,7 @@ const Login = () => {
                 setError('Invalid credentials');
             }
         } catch (err) {
+            console.error(err);
             setError('Login failed. Server unreachable?');
         }
     };

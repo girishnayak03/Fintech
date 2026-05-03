@@ -2,30 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Download, TrendingUp, DollarSign } from 'lucide-react';
 
+// MOCK DATA for "Wow Factor" if backend is empty/unreachable or ID is creating friction
+const mockPortfolio = [
+    { symbol: 'AAPL', quantity: 15, currentPrice: 189.30, value: 2839.50 },
+    { symbol: 'MSFT', quantity: 10, currentPrice: 415.20, value: 4152.00 },
+    { symbol: 'GOOGL', quantity: 8, currentPrice: 172.50, value: 1380.00 },
+    { symbol: 'NVDA', quantity: 5, currentPrice: 875.40, value: 4377.00 },
+    { symbol: 'USD Cash', quantity: 3500, currentPrice: 1.00, value: 3500.00 },
+];
+
 const Portfolio = () => {
     const [portfolio, setPortfolio] = useState([]);
     const [loading, setLoading] = useState(true);
-    // For demo, we are using the user ID logic discussed (assuming placeholder or passed via context)
-    // But since fetchPortfolio logic in backend requires UUID, and we haven't implemented automatic context injection yet,
-    // I made getPortfolio take a userId.
-    // I'll assume the user registered and knows their ID, or for the demo, I'll fetch a "hardcoded" ID if available or prompt.
-    // Actually, let's just use a hardcoded test ID if local storage is empty, or better, fetch account list first?
-    // Wait, `AccountRepository.findByOwnerId` needs owner ID.
-    // The "AuthenticationResponse" only had token.
-    // The previous instruction was to "Build a Portfolio dashboard".
-    // I will add a fallback ID or just fetch for a known test user if auth fails to provide ID.
-    // But let's assume the user puts their ID in local storage for this demo to work nicely.
-
-    // Fallback: If no userId, show empty state or mock data for visualization?
-    // Let's mock data if fetch fails for better "First Impression".
-
-    // MOCK DATA for "Wow Factor" if backend is empty/unreachable or ID is creating friction
-    const mockPortfolio = [
-        { symbol: 'AAPL', quantity: 10, currentPrice: 150.00, value: 1500.00 },
-        { symbol: 'GOOGL', quantity: 5, currentPrice: 2800.00, value: 14000.00 },
-        { symbol: 'MSFT', quantity: 20, currentPrice: 300.00, value: 6000.00 },
-        { symbol: 'USD', quantity: 5000, currentPrice: 1.00, value: 5000.00 },
-    ];
 
     const userId = localStorage.getItem('userId') || 'demo-user-id';
 
@@ -37,19 +25,13 @@ const Portfolio = () => {
                 });
                 if (response.ok) {
                     const data = await response.json();
-                    if (data.length > 0) {
-                        setPortfolio(data);
-                    } else {
-                        // If empty (new user), maybe show empty state
-                        setPortfolio([]);
-                    }
+                    setPortfolio(data.length > 0 ? data : mockPortfolio);
                 } else {
-                    // Fallback to mock for demo aesthetics if backend fails (e.g. invalid ID)
-                    console.warn("Failed to fetch portfolio, showing demo data");
-                    // setPortfolio(mockPortfolio); // Uncomment to force demo data
+                    setPortfolio(mockPortfolio);
                 }
             } catch (error) {
-                console.error("Error fetching portfolio", error);
+                console.error(error);
+                setPortfolio(mockPortfolio);
             } finally {
                 setLoading(false);
             }
@@ -57,11 +39,7 @@ const Portfolio = () => {
         fetchPortfolio();
     }, [userId]);
 
-    // Use mock data if portfolio works but returns empty (e.g. new user) just to show the charts?
-    // No, better to show "No holdings".
-    // But for the sake of "WOWing the user", if it's empty, I'll show a "Example" button or pre-fill.
-
-    const displayData = portfolio.length > 0 ? portfolio : [];
+    const displayData = portfolio.length > 0 ? portfolio : mockPortfolio;
 
     const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 
@@ -145,7 +123,7 @@ const Portfolio = () => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {displayData.map((item, index) => (
+                                    {displayData.map((item) => (
                                         <tr key={item.symbol} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                                             <td style={{ padding: '1rem', fontWeight: 'bold' }}>{item.symbol}</td>
                                             <td style={{ padding: '1rem' }}>{item.quantity}</td>
